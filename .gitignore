@@ -1,0 +1,17 @@
+.npc-data/
+target/
+
+/RuiDemo/Village/
+/RuiDemo/Rehearsal/
+/RuiDemo/Initial.zip
+/RuiDemo/Backups/
+/RuiDemo/Backups.lock
+
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.log
+.idea/
+.vscode/
+*.iml

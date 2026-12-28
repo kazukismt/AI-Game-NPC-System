@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ravenwood Village</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3efe4;color:#263e36;font:16px/1.5 Georgia,serif}
+header{background:linear-gradient(90deg,#102d2eee 0%,#122f3066 42%,transparent 78%),url(/village.png) center 27%/100% auto;color:#fff4ce;border-bottom:4px solid #bc9856}
+h1,main{width:min(1480px,95%);margin:auto}
+h1{padding:clamp(25px,5vh,66px) 0;font-weight:400;font-size:clamp(31px,4vw,62px);text-shadow:0 2px 10px #10252c}
+main{display:grid;grid-template-columns:clamp(188px,17vw,260px) minmax(0,1fr) clamp(325px,29vw,445px);gap:18px;padding:22px 0}
+button,input,small,label{font:15px system-ui}
+button,input{border:1px solid #c9c7b7;border-radius:8px;background:#fffcf3;color:inherit;padding:11px 15px}
+button{cursor:pointer}
+button:hover{border-color:#396853}
+button[aria-pressed=true],form button{background:#204e41;color:white}
+button:disabled{opacity:.55;cursor:wait}
+nav{display:grid;gap:9px}
+nav button{text-align:left;display:flex;align-items:center;gap:12px}
+nav b{font:22px Georgia;display:block}
+nav span:first-child{width:65px;aspect-ratio:1;border-radius:50%;border:2px solid #c7a56a;background:url(/village.png) 0 69%/304% auto;flex-shrink:0}
+nav [data-id=merchant] span:first-child{background-position:50% 69%}
+nav [data-id=villager] span:first-child{background-position:100% 69%}
+nav button{padding:11px;text-transform:capitalize}
+article{background:#fffcf5;border:1px solid #dcd6c5;border-radius:14px;padding:24px;min-width:0}
+h2,h3{font-weight:400;margin:0}h2{font-size:31px}h3{margin-top:25px}
+#stats,small{font:14px system-ui;color:#596b60}
+#history{height:300px;overflow:auto;margin:18px 0;border-block:1px solid #e3ddcf;padding:12px 0}
+p{overflow-wrap:anywhere;margin:8px 0}
+#history p{max-width:85%;padding:10px 14px;border-radius:12px;background:#ede8d9}
+#history .player{margin-left:auto;background:#dce9e1}
+#history small{display:block;font-weight:600;margin-bottom:4px}
+form,#actions{display:flex;gap:8px}
+#actions{flex-wrap:wrap;margin-bottom:12px}
+#actions button{font-size:13px;padding:7px 11px}
+input{min-width:0;flex:1}
+#notice{min-height:22px;display:block;margin-top:8px}
+#history{height:clamp(215px,36vh,520px);scrollbar-width:thin}
+article,.monitor{box-shadow:0 5px 22px #4336140c}
+article{padding:18px;display:flex;flex-direction:column}
+#history{flex:1 0 auto;min-height:0;max-height:clamp(215px,36vh,520px)}
+#stats{margin-top:4px}
+#case{font:15px/1.55 system-ui;color:#48584d}
+.monitor{background:#142f2d;color:#fff6dc;border-radius:14px;padding:18px;min-width:0;display:flex;flex-direction:column}
+.monitor h2{font-size:24px}
+#connection{color:#a7dec4;font:13px system-ui;margin:8px 0 15px;overflow-wrap:anywhere}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{padding:6px 10px;font-size:13px;background:transparent;border-color:#54716a;color:#e0ede2}
+.filters button[aria-pressed=true]{background:#e7c685;color:#152e29;border-color:#e7c685}
+#pause{margin-left:auto}
+#events{overflow:auto;flex:1;height:0;min-height:260px;scrollbar-width:thin;margin-top:12px;scrollbar-color:#69887e transparent}
+.entry{padding:10px 4px;border-top:1px solid #ffffff21;font:15px/1.45 system-ui}
+.entry time{float:right;font:12px monospace;color:#b5cbc2;margin:4px 0 0 5px}
+.entry strong{font-weight:500}
+.entry code{display:block;color:#b7d2c5;font:15px/1.6 monospace;overflow-wrap:anywhere}
+.hop{border-left:3px solid #ebbe72;background:#ffffff08;padding-left:10px}
+.hop code{color:#ffda94}
+#events p{color:#c1d7ca;font:15px/1.6 system-ui}
+#notice{font-size:13px;overflow-wrap:anywhere}
+#notice:empty{display:none}
+#trust{height:5px;background:#e2dccb;border-radius:5px;margin-top:11px}
+#trust div{background:#538b69;height:100%;border-radius:5px;transition:width .3s}
+@media(max-width:1050px){main{grid-template-columns:1fr 335px}aside{grid-column:1/-1}nav{grid-template-columns:repeat(3,1fr)}aside h3,aside p{display:inline-block;margin:9px 8px 0 0}nav span:first-child{width:46px}}
+@media(max-width:760px){main{grid-template-columns:1fr;width:94%;padding:14px 0;gap:12px}header{background-size:cover,155% auto}nav button{flex-direction:column;gap:3px;font-size:12px;padding:8px 3px}nav b{font-size:19px}article{padding:13px}.monitor{height:460px}#history{height:255px}#actions{gap:5px}}
+</style>
+<header><h1>Ravenwood Village</h1></header>
+<main>
+<aside><nav aria-label="Choose a character"></nav><h3>Investigation</h3><p id="case"></p></aside>
+<article>
+<h2></h2><div id="stats"></div><div id="trust"><div></div></div>
+<div id="history" aria-live="polite"></div>
+<div id="actions"></div>
+<form><input required maxlength="1000" aria-label="Message" autocomplete="off"><button>Send</button></form>
+<small id="notice" role="status"></small>
+</article>
+<section class="monitor">
+<h2>Actor Message Log</h2>
+<div id="connection" role="status">Connecting…</div>
+<div class="filters">
+<button id="all" aria-pressed="true">All messages</button>
+<button id="only" aria-pressed="false">NPC only</button>
+<button id="pause">Pause</button>
+</div>
+<div id="events" role="log" aria-label="Actor messages"></div>
+</section>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const people={guard:'Mira',merchant:'Rowan',villager:'Elara'};
+let role='guard';
+let revision=0;
+const pending=new Set();
+const notices={};
+for(const [id,name] of Object.entries(people)){
+  const button=document.createElement('button');
+  button.innerHTML='<span></span><span><b>'+name+'</b>'+id+'</span>';
+  button.onclick=()=>select(id);
+  button.dataset.id=id;
+  $('nav').append(button);
+}
+function controls(){
+  for(const button of document.querySelectorAll('article button')) button.disabled=pending.has(role);
+  $('#notice').textContent=pending.has(role)?'Waiting for '+people[role]+'…':notices[role]||'';
+}
+function select(id){
+  role=id;
+  for(const button of document.querySelectorAll('nav button')) button.setAttribute('aria-pressed',button.dataset.id===id);
+  $('h2').textContent=people[id];
+  $('input').placeholder='Talk to '+people[id]+'…';
+  $('input').value='';
+  $('#actions').replaceChildren();
+  const actions={'Help':'help','Insult':'insult','Ask for a clue':'clue'};
+  if(id==='villager') actions['Investigate merchant']='investigate merchant';
+  if(id==='guard') actions['Case status']='investigation status';
+  if(id==='merchant'){
+    actions['Inventory']='inventory';
+    actions['Buy bread · 2 gold']='buy 1 bread';
+    actions['Buy potion · 8 gold']='buy 1 potion';
+  }
+  for(const [label,value] of Object.entries(actions)){
+    const button=document.createElement('button');
+    button.textContent=label;
+    button.onclick=()=>send(value);
+    $('#actions').append(button);
+  }
+  for(const selector of ['#history','#stats','#case']) $(selector).textContent='';
+  controls();
+  refresh();
+}
+// Keep model output as plain text.
+function bubble(name,text,style){
+  const p=document.createElement('p');
+  p.className=style;
+  const label=document.createElement('small');
+  label.textContent=name;
+  p.append(label,document.createTextNode(text));
+  $('#history').append(p);
+}
+// Ignore stale responses after a character switch.
+async function refresh(){
+  const ticket=++revision;
+  try{
+    const response=await fetch('/'+role);
+    if(!response.ok) throw Error();
+    const state=await response.json();
+    if(ticket!==revision) return;
+    $('#stats').textContent='Trust '+state.trust+'/100   ·   '+state.mood+'   ·   '+state.history.length+(state.history.length===1?' saved turn':' saved turns')+(state.playerName?'   ·   Player: '+state.playerName:'');
+    $('#trust div').style.width=state.trust+'%';
+    $('#case').textContent=state.investigation==='None'?'No incident reported.':state.investigation;
+    $('#history').replaceChildren();
+    if(!state.history.length) $('#history').textContent='Start a conversation with '+people[role]+'.';
+    for(const turn of state.history){
+      bubble('You',turn.player,'player');
+      bubble(people[role],turn.npc,'npc');
+    }
+    $('#history').scrollTop=$('#history').scrollHeight;
+  }catch{
+    if(ticket===revision) $('#notice').textContent='Unable to read state. Select the character to retry.';
+  }
+}
+// Allow one pending request per character.
+async function send(text){
+  const id=role;
+  if(!text || pending.has(id)) return;
+  pending.add(id);
+  controls();
+  try{
+    const response=await fetch('/'+id,{method:'POST',body:text});
+    if(!response.ok) throw Error();
+    const reply=await response.json();
+    notices[id]=reply.action==='TALK'?'':reply.action.replaceAll('_',' ');
+  }catch{
+    notices[id]='Request failed. Check the conversation before retrying.';
+  }finally{
+    pending.delete(id);
+    controls();
+    await refresh();
+  }
+}
+$('form').onsubmit=event=>{
+  event.preventDefault();
+  const text=$('input').value.trim();
+  $('input').value='';
+  send(text);
+};
+let paused=false;
+let npcOnly=false;
+let currentLog;
+function renderLog(){
+  const list=$('#events');
+  const atEnd=list.scrollHeight-list.scrollTop-list.clientHeight<32;
+  const previous=list.scrollTop;
+  list.replaceChildren();
+  for(const event of currentLog?.entries||[]){
+    const hop=Object.hasOwn(people,event.from)&&Object.hasOwn(people,event.to);
+    if(npcOnly&&!hop) continue;
+    const row=document.createElement('div');
+    row.className=hop?'entry hop':'entry';
+    const time=document.createElement('time');
+    time.textContent=new Date(event.time).toISOString().slice(11,23);
+    time.title='UTC';
+    const route=document.createElement('strong');
+    const label=id=>id[0].toUpperCase()+id.slice(1);
+    route.textContent=label(event.from)+' → '+label(event.to);
+    const type=document.createElement('code');
+    type.textContent=event.message;
+    row.append(time,route,type);
+    list.append(row);
+  }
+  if(!list.childElementCount){
+    const hint=document.createElement('p');
+    hint.textContent=npcOnly?'No NPC messages yet. Select Elara and choose Investigate merchant to start a new case.':'Waiting for messages…';
+    list.append(hint);
+  }
+  list.scrollTop=atEnd?list.scrollHeight:previous;
+}
+function filterLog(only){
+  npcOnly=only;
+  $('#only').setAttribute('aria-pressed',only);
+  $('#all').setAttribute('aria-pressed',!only);
+  renderLog();
+  $('#events').scrollTop=$('#events').scrollHeight;
+}
+$('#only').onclick=()=>filterLog(true);
+$('#all').onclick=()=>filterLog(false);
+$('#pause').onclick=()=>{
+  paused=!paused;
+  $('#pause').textContent=paused?'Resume':'Pause';
+  $('#connection').textContent=paused?'Paused · latest 120 messages retained':'Connecting…';
+};
+// Pause can change while the fetch is in flight.
+async function poll(){
+  try{
+    if(paused) return;
+    const response=await fetch('/events');
+    if(!response.ok) throw Error();
+    const next=await response.json();
+    if(paused) return;
+    $('#connection').textContent='● Live · '+next.members+' node'+(next.members===1?'':'s')+' · Singleton '+next.instance.slice(0,8);
+    if(next.instance!==currentLog?.instance || next.entries.at(-1)?.sequence!==currentLog?.entries.at(-1)?.sequence){
+      currentLog=next;
+      renderLog();
+    }
+  }catch{
+    if(!paused) $('#connection').textContent='Disconnected · retrying…';
+  }finally{
+    setTimeout(poll,500);
+  }
+}
+poll();
+select('guard');
+</script>
+</html>
+
